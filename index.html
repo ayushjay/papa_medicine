@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <h1 class="site-title">Papa Medicine Tracker</h1>
+        <p class="site-subtitle" id="today-label"></p>
+      </div>
+      <button type="button" id="add-med-btn" class="btn btn-primary">
+        + Add Medicine
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div id="status-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
+
+    <section id="empty-state" class="empty-state" hidden>
+      <p class="empty-title">No medicines added yet</p>
+      <p class="empty-desc">Add your daily medicines to automatically track how many pills are left.</p>
+      <button type="button" id="empty-add-btn" class="btn btn-primary">
+        + Add First Medicine
+      </button>
+    </section>
+
+    <ul id="med-list" class="med-list" aria-label="Medicines"></ul>
+  </main>
+
+  <!-- Add / Edit Medicine Modal -->
+  <dialog id="med-dialog" closedby="any" aria-labelledby="med-dialog-title">
+    <form id="med-form" novalidate>
+      <div class="dialog-header">
+        <h1 id="med-dialog-title" class="dialog-title">Add Medicine</h1>
+        <button type="button" class="btn-icon" data-close-dialog="med-dialog" aria-label="Close">
+          &times;
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label for="med-name">Medicine Name <span aria-hidden="true">*</span></label>
+        <input
+          type="text"
+          id="med-name"
+          name="name"
+          required
+          maxlength="80"
+          autocomplete="off"
+          enterkeyhint="next"
+          placeholder="e.g. Metformin 500mg"
+          autofocus
+        >
+        <span class="field-error" id="med-name-error" aria-live="polite"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="med-stock">Total Pills in Stock <span aria-hidden="true">*</span></label>
+        <input
+          type="number"
+          id="med-stock"
+          name="stock"
+          required
+          min="0"
+          step="any"
+          inputmode="decimal"
+          enterkeyhint="next"
+          placeholder="e.g. 30"
+        >
+        <span class="field-error" id="med-stock-error" aria-live="polite"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="med-daily">Pills per Day <span aria-hidden="true">*</span></label>
+        <input
+          type="number"
+          id="med-daily"
+          name="pillsPerDay"
+          required
+          min="0.25"
+          step="any"
+          inputmode="decimal"
+          enterkeyhint="done"
+          placeholder="e.g. 2"
+        >
+        <span class="hint">Stock reduces automatically by this amount every day.</span>
+        <span class="field-error" id="med-daily-error" aria-live="polite"></span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="med-dialog">
+          Cancel
+        </button>
+        <button type="submit" id="med-submit-btn" class="btn btn-primary">
+          Save Medicine
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Restock Modal -->
+  <dialog id="restock-dialog" closedby="any" aria-labelledby="restock-dialog-title">
+    <form id="restock-form" novalidate>
+      <div class="dialog-header">
+        <h1 id="restock-dialog-title" class="dialog-title">Restock Medicine</h1>
+        <button type="button" class="btn-icon" data-close-dialog="restock-dialog" aria-label="Close">
+          &times;
+        </button>
+      </div>
+
+      <p class="dialog-context">
+        <strong id="restock-med-name"></strong> &mdash;
+        Currently <span id="restock-current-stock"></span> pills left
+      </p>
+
+      <div class="form-group">
+        <label for="restock-amount">Pills to Add <span aria-hidden="true">*</span></label>
+        <input
+          type="number"
+          id="restock-amount"
+          name="amount"
+          required
+          min="1"
+          step="any"
+          inputmode="decimal"
+          enterkeyhint="done"
+          placeholder="e.g. 30"
+          autofocus
+        >
+        <span class="field-error" id="restock-amount-error" aria-live="polite"></span>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="restock-dialog">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn-primary">
+          Add Stock
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-dialog" closedby="any" aria-labelledby="delete-dialog-title">
+    <div class="dialog-header">
+      <h1 id="delete-dialog-title" class="dialog-title">Delete Medicine?</h1>
+      <button type="button" class="btn-icon" data-close-dialog="delete-dialog" aria-label="Close">
+        &times;
+      </button>
+    </div>
+
+    <p class="dialog-context">
+      Are you sure you want to remove <strong id="delete-med-name"></strong>?
+    </p>
+
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button value="delete" class="btn btn-danger">Delete</button>
+    </form>
+  </dialog>
+</body>
+</html>
